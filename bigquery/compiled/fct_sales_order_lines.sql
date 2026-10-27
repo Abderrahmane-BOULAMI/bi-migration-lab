@@ -1,0 +1,20 @@
+SELECT
+  `int_sales_order_lines`.`sales_order_id` AS `sales_order_id`,
+  `int_sales_order_lines`.`sales_order_line_id` AS `sales_order_line_id`,
+  `int_sales_order_lines`.`order_date` AS `order_date`,
+  `int_sales_order_lines`.`product_id` AS `product_id`,
+  `int_sales_order_lines`.`customer_id` AS `customer_id`,
+  `int_sales_order_lines`.`territory_id` AS `territory_id`,
+  `int_sales_order_lines`.`ship_method_id` AS `ship_method_id`,
+  `int_sales_order_lines`.`is_online` AS `is_online`,
+  `int_sales_order_lines`.`order_qty` AS `order_qty`,
+  `int_sales_order_lines`.`unit_price` AS `unit_price`,
+  `int_sales_order_lines`.`unit_price_discount` AS `unit_price_discount`,
+  `int_sales_order_lines`.`net_sales` AS `net_sales`,
+  `int_sales_order_lines`.`allocated_freight` AS `allocated_freight`,
+  `int_sales_order_lines`.`allocated_tax` AS `allocated_tax`,
+  `int_sales_order_lines`.`standard_cost_at_order` AS `standard_cost_at_order`,
+  `int_sales_order_lines`.`cost_source` AS `cost_source`,
+  `int_sales_order_lines`.`order_qty` * `int_sales_order_lines`.`standard_cost_at_order` AS `cost_of_goods_sold`,
+  `int_sales_order_lines`.`net_sales` - `int_sales_order_lines`.`order_qty` * `int_sales_order_lines`.`standard_cost_at_order` AS `gross_margin`
+FROM `bi`.`intermediate`.`int_sales_order_lines` AS `int_sales_order_lines`

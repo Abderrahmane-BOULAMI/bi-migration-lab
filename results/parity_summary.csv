@@ -1,0 +1,17 @@
+kpi,name,legacy_report,new_model,points,points_matching,max_abs_diff,max_rel_diff,legacy_total,new_total,status,decision,explanation_proven
+orders,Orders,R01,kpi_sales_monthly,38,38,0.0,0.0,31465.0,31465.0,match,,
+units,Units sold,R01,kpi_sales_monthly,38,38,0.0,0.0,274914.0,274914.0,match,,
+net_sales,Net sales,R01,kpi_sales_monthly,38,38,0.0,0.0,109846381.42499998,109846381.42499998,match,,
+freight,Freight,R01,kpi_sales_monthly,38,0,5236627.418980121,0.9735021334006897,78690398.20310001,3183430.252567077,explained,D1,True
+gross_margin,Gross margin,R01,kpi_sales_monthly,38,13,337981.3069,73.80116358118163,9371903.6515,12557780.624200001,explained,D2,True
+territory_orders,Orders by territory,R02,kpi_sales_territory_monthly,376,376,0.0,0.0,31465.0,31465.0,match,,
+territory_net_sales,Net sales by territory,R02,kpi_sales_territory_monthly,376,376,0.0011999999405816197,5.16286093294837e-09,109846381.4039,109846381.42499998,match,,
+work_orders,Work orders completed,R03,kpi_production_monthly,37,37,0.0,0.0,72591.0,72591.0,match,,
+units_ordered,Units launched,R03,kpi_production_monthly,37,37,0.0,0.0,4507721.0,4507721.0,match,,
+units_scrapped,Units scrapped,R03,kpi_production_monthly,37,37,0.0,0.0,10651.0,10651.0,match,,
+scrap_rate,Scrap rate,R03,kpi_production_monthly,37,0,0.009447629237587562,43.50579282800794,0.008364161526976261,0.08327263948454539,explained,D3,True
+on_time_rate,On-time completion rate,R03,kpi_production_monthly,37,37,0.0,0.0,25.728220360868463,25.728220360868463,match,,
+operations,Routing operations,R04,kpi_operations_cost_monthly,37,37,0.0,0.0,67131.0,67131.0,match,,
+planned_cost,Planned operations cost,R04,kpi_operations_cost_monthly,37,37,0.0,0.0,3487969.5,3487969.5,match,,
+actual_cost,Actual operations cost,R04,kpi_operations_cost_monthly,37,37,0.0,0.0,3487969.5,3487969.5,match,,
+resource_hours,Resource hours,R04,kpi_operations_cost_monthly,37,37,0.0,0.0,228962.19999999998,228962.19999999998,match,,

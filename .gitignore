@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+data/raw/
+warehouse/
+dbt/target/
+dbt/logs/
+dbt/target_bq/
+logs/
+results/sample/
+docs/screenshots/_*

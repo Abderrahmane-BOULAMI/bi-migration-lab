@@ -1,0 +1,28 @@
+version: 2
+
+exposures:
+  - name: sales_performance_dashboard
+    label: Sales performance (Looker)
+    type: dashboard
+    maturity: medium
+    description: Monthly sales, margin and territories. Defined in looker/dashboards/sales_performance.dashboard.lookml.
+    owner: {name: Data team}
+    depends_on:
+      - ref('fct_sales_order_lines')
+      - ref('dim_product')
+      - ref('dim_customer')
+      - ref('dim_territory')
+      - ref('kpi_sales_monthly')
+
+  - name: production_performance_dashboard
+    label: Production performance (Looker)
+    type: dashboard
+    maturity: medium
+    description: Punctuality, scrap and routing cost. Defined in looker/dashboards/production_performance.dashboard.lookml.
+    owner: {name: Data team}
+    depends_on:
+      - ref('fct_work_orders')
+      - ref('fct_work_order_operations')
+      - ref('dim_product')
+      - ref('kpi_production_monthly')
+      - ref('kpi_operations_cost_monthly')

@@ -1,0 +1,20 @@
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 40, "rankSpacing": 55}, "themeVariables": {"fontFamily": "Inter, Helvetica, Arial", "fontSize": "15px", "primaryColor": "#ffffff", "primaryBorderColor": "#1f4e5f", "primaryTextColor": "#15191f", "lineColor": "#6b6f76", "clusterBkg": "#f6f4ef", "clusterBorder": "#e6e1d6"}}}%%
+flowchart LR
+  E[("ERP tables · SAP role<br/>orders, work orders,<br/>routing, master data")]
+  L["As is · Cognos role<br/>4 report queries<br/>logic inside each report, no tests"]
+  I["Ingestion · Talend role<br/>contract, rejects,<br/>watermark, audit"]
+  D["dbt<br/>staging · intermediate · marts<br/>41 tests, 3 unit tests"]
+  W[("Warehouse<br/>DuckDB here<br/>BigQuery in prod")]
+  K["LookML<br/>3 explores · 2 dashboards"]
+  P{{"Parity gate<br/>16 KPIs × every month"}}
+  E --> L --> P
+  E --> I --> D --> W --> K
+  W --> P
+  classDef legacy fill:#eceae4,stroke:#a3a6ad,color:#15191f;
+  classDef new fill:#ffffff,stroke:#1f4e5f,stroke-width:2px,color:#15191f;
+  classDef gate fill:#fbf3dc,stroke:#b08a4a,stroke-width:2px,color:#15191f;
+  classDef src fill:#ffffff,stroke:#6b6f76,color:#15191f;
+  class L legacy
+  class I,D,K,W new
+  class P gate
+  class E src

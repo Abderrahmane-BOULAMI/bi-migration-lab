@@ -1,0 +1,147 @@
+# KPI dictionary and migration mapping.
+# Each KPI names its legacy source (report and column) and its new source (dbt model and column).
+# A KPI passes the parity gate when every month matches within tolerance, or when the difference is covered by a
+# decision whose explanation is *proven*: the `reproduce_legacy` query recomputes the legacy figure from the new
+# model with the legacy rule, and must give the legacy number for every month.
+
+defaults:
+  abs_tolerance: 0.01
+
+kpis:
+  - id: orders
+    name: Orders
+    definition: Distinct sales orders placed in the month (order date).
+    legacy: {report: R01, column: orders}
+    new: {model: kpi_sales_monthly, column: orders}
+    abs_tolerance: 0
+
+  - id: units
+    name: Units sold
+    definition: Sum of ordered quantities on order lines.
+    legacy: {report: R01, column: units}
+    new: {model: kpi_sales_monthly, column: units}
+    abs_tolerance: 0
+
+  - id: net_sales
+    name: Net sales
+    definition: Sum of line totals after unit discounts, before tax and freight.
+    legacy: {report: R01, column: net_sales}
+    new: {model: kpi_sales_monthly, column: net_sales}
+
+  - id: freight
+    name: Freight
+    definition: Freight charged on the orders of the month, counted once per order.
+    legacy: {report: R01, column: freight}
+    new: {model: kpi_sales_monthly, column: freight}
+    decision:
+      id: D1
+      verdict: legacy defect
+      explanation: >
+        R01 joins order lines before summing the order-level freight, so each order's freight is counted once per
+        line. The new model allocates freight to lines by share of net sales, which sums back to the order.
+      reproduce_legacy: |
+        select strftime(order_date, '%Y-%m') as month, sum(order_freight * lines) as value
+        from (
+          select sales_order_id, min(order_date) as order_date, sum(allocated_freight) as order_freight, count(*) as lines
+          from marts.fct_sales_order_lines group by sales_order_id
+        ) group by 1
+
+  - id: gross_margin
+    name: Gross margin
+    definition: Net sales minus quantity times the standard cost valid on the order date.
+    legacy: {report: R01, column: gross_margin}
+    new: {model: kpi_sales_monthly, column: gross_margin}
+    decision:
+      id: D2
+      verdict: legacy defect
+      explanation: >
+        R01 values every past sale at the product's current standard cost. The new model uses the cost history
+        (cost valid on the order date), and carries the last known cost forward for the 25 products whose
+        history stops in May 2024.
+      reproduce_legacy: |
+        select strftime(f.order_date, '%Y-%m') as month,
+               sum(f.net_sales - f.order_qty * p.current_standard_cost) as value
+        from marts.fct_sales_order_lines f join marts.dim_product p using (product_id)
+        group by 1
+
+  - id: territory_orders
+    name: Orders by territory
+    definition: Distinct orders per territory and month.
+    legacy: {report: R02, column: orders, keys: [territory]}
+    new: {model: kpi_sales_territory_monthly, column: orders, keys: [territory_name]}
+    abs_tolerance: 0
+
+  - id: territory_net_sales
+    name: Net sales by territory
+    definition: Net sales per territory and month.
+    legacy: {report: R02, column: net_sales, keys: [territory]}
+    new: {model: kpi_sales_territory_monthly, column: net_sales, keys: [territory_name]}
+
+  - id: work_orders
+    name: Work orders completed
+    definition: Work orders by month of completion (end date).
+    legacy: {report: R03, column: work_orders}
+    new: {model: kpi_production_monthly, column: work_orders}
+    abs_tolerance: 0
+
+  - id: units_ordered
+    name: Units launched
+    definition: Quantity ordered on the work orders completed in the month.
+    legacy: {report: R03, column: units_ordered}
+    new: {model: kpi_production_monthly, column: units_ordered}
+    abs_tolerance: 0
+
+  - id: units_scrapped
+    name: Units scrapped
+    definition: Quantity scrapped on the work orders completed in the month.
+    legacy: {report: R03, column: units_scrapped}
+    new: {model: kpi_production_monthly, column: units_scrapped}
+    abs_tolerance: 0
+
+  - id: scrap_rate
+    name: Scrap rate
+    definition: Units scrapped over units ordered.
+    legacy: {report: R03, column: scrap_rate}
+    new: {model: kpi_production_monthly, column: scrap_rate}
+    abs_tolerance: 0.000001
+    decision:
+      id: D3
+      verdict: legacy defect
+      explanation: >
+        R03 averages the per-order scrap rates, which gives a 1-unit order the same weight as a 1,000-unit order.
+        The new model divides total scrapped by total ordered.
+      reproduce_legacy: |
+        select strftime(end_date, '%Y-%m') as month, avg(scrapped_qty * 1.0 / order_qty) as value
+        from marts.fct_work_orders group by 1
+
+  - id: on_time_rate
+    name: On-time completion rate
+    definition: Share of work orders completed on or before their due date.
+    legacy: {report: R03, column: on_time_rate}
+    new: {model: kpi_production_monthly, column: on_time_rate}
+    abs_tolerance: 0.000001
+
+  - id: operations
+    name: Routing operations
+    definition: Routing operations completed in the month.
+    legacy: {report: R04, column: operations}
+    new: {model: kpi_operations_cost_monthly, column: operations}
+    abs_tolerance: 0
+
+  - id: planned_cost
+    name: Planned operations cost
+    definition: Planned cost of the routing operations completed in the month.
+    legacy: {report: R04, column: planned_cost}
+    new: {model: kpi_operations_cost_monthly, column: planned_cost}
+
+  - id: actual_cost
+    name: Actual operations cost
+    definition: Actual cost of the routing operations completed in the month.
+    legacy: {report: R04, column: actual_cost}
+    new: {model: kpi_operations_cost_monthly, column: actual_cost}
+
+  - id: resource_hours
+    name: Resource hours
+    definition: Actual resource hours of the routing operations completed in the month.
+    legacy: {report: R04, column: resource_hours}
+    new: {model: kpi_operations_cost_monthly, column: resource_hours}

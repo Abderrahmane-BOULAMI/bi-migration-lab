@@ -1,0 +1,15 @@
+# dev runs locally on DuckDB; prod is the same project on BigQuery (requires dbt-bigquery and credentials).
+bi_migration:
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('BML_WAREHOUSE', '../warehouse/bi.duckdb') }}"
+      threads: 4
+    prod:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT', 'my-gcp-project') }}"
+      dataset: analytics
+      location: EU
+      threads: 8

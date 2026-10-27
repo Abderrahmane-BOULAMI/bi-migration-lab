@@ -1,0 +1,61 @@
+{
+  "data": "full",
+  "dbt": {
+    "model": {
+      "success": 25
+    },
+    "test": {
+      "pass": 41,
+      "warn": 1
+    },
+    "unit_test": {
+      "pass": 3
+    },
+    "exposure": {
+      "no-op": 2
+    }
+  },
+  "ingestion": {
+    "tables": 13,
+    "rows_rejected": 0,
+    "initial_new_rows": 208026,
+    "delta_new_rows": 84478,
+    "rerun_new_rows": 0
+  },
+  "parity": {
+    "kpis": 16,
+    "match": 13,
+    "explained": 3,
+    "unexplained": 0,
+    "points_compared": 1275,
+    "freight_legacy_over_real": 24.71874423497895,
+    "margin_legacy": 9371903.6515,
+    "margin_new": 12557780.624200001
+  },
+  "bigquery": {
+    "models": 25,
+    "ok": 25,
+    "typed_rewrites": 5
+  },
+  "lookml": {
+    "views": 6,
+    "fields": 73,
+    "explores": 3,
+    "dashboard_elements": 14,
+    "errors": 0,
+    "measures_equal_to_marts": "13/13"
+  },
+  "facts": {
+    "order_lines": 121317,
+    "orders": 31465,
+    "work_orders": 72591,
+    "operations": 67131,
+    "late_share": 0.3139507652463804,
+    "avg_days_late": 8.443352347520843,
+    "cost_carried_forward_lines": 64,
+    "cost_carried_forward_products": 25,
+    "scrap_rate": 0.002362834789464565,
+    "scrap_rate_average_of_ratios": 0.00023557565010097652
+  },
+  "runtime_s": 52.9
+}

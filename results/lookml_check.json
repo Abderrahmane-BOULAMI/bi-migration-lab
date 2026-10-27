@@ -1,0 +1,104 @@
+{
+  "views": 6,
+  "fields": 73,
+  "explores": 3,
+  "dashboards": [
+    "production_performance",
+    "sales_performance"
+  ],
+  "dashboard_elements": 14,
+  "errors": [],
+  "consistency_with_marts": [
+    {
+      "explore": "sales",
+      "measure": "fct_sales_order_lines.net_sales",
+      "mart": "kpi_sales_monthly.net_sales",
+      "months": 38,
+      "equal": true
+    },
+    {
+      "explore": "sales",
+      "measure": "fct_sales_order_lines.gross_margin",
+      "mart": "kpi_sales_monthly.gross_margin",
+      "months": 38,
+      "equal": true
+    },
+    {
+      "explore": "sales",
+      "measure": "fct_sales_order_lines.freight",
+      "mart": "kpi_sales_monthly.freight",
+      "months": 38,
+      "equal": true
+    },
+    {
+      "explore": "sales",
+      "measure": "fct_sales_order_lines.orders",
+      "mart": "kpi_sales_monthly.orders",
+      "months": 38,
+      "equal": true
+    },
+    {
+      "explore": "sales",
+      "measure": "fct_sales_order_lines.units",
+      "mart": "kpi_sales_monthly.units",
+      "months": 38,
+      "equal": true
+    },
+    {
+      "explore": "production",
+      "measure": "fct_work_orders.work_orders",
+      "mart": "kpi_production_monthly.work_orders",
+      "months": 37,
+      "equal": true
+    },
+    {
+      "explore": "production",
+      "measure": "fct_work_orders.scrap_rate",
+      "mart": "kpi_production_monthly.scrap_rate",
+      "months": 37,
+      "equal": true
+    },
+    {
+      "explore": "production",
+      "measure": "fct_work_orders.on_time_rate",
+      "mart": "kpi_production_monthly.on_time_rate",
+      "months": 37,
+      "equal": true
+    },
+    {
+      "explore": "production",
+      "measure": "fct_work_orders.units_scrapped",
+      "mart": "kpi_production_monthly.units_scrapped",
+      "months": 37,
+      "equal": true
+    },
+    {
+      "explore": "operations",
+      "measure": "fct_work_order_operations.operations",
+      "mart": "kpi_operations_cost_monthly.operations",
+      "months": 37,
+      "equal": true
+    },
+    {
+      "explore": "operations",
+      "measure": "fct_work_order_operations.planned_cost",
+      "mart": "kpi_operations_cost_monthly.planned_cost",
+      "months": 37,
+      "equal": true
+    },
+    {
+      "explore": "operations",
+      "measure": "fct_work_order_operations.actual_cost",
+      "mart": "kpi_operations_cost_monthly.actual_cost",
+      "months": 37,
+      "equal": true
+    },
+    {
+      "explore": "operations",
+      "measure": "fct_work_order_operations.resource_hours",
+      "mart": "kpi_operations_cost_monthly.resource_hours",
+      "months": 37,
+      "equal": true
+    }
+  ]
+}

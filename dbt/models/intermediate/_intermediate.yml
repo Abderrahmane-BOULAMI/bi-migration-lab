@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: int_sales_order_lines
+    description: Order lines with allocated freight and tax, and the standard cost valid on the order date.
+    data_tests:
+      - dbt_unique_combo:
+          arguments:
+            columns: [sales_order_id, sales_order_line_id]
+    columns:
+      - name: cost_source
+        description: Where the standard cost comes from.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['valid_on_order_date', 'carried_forward', 'missing']
+          - accepted_values:
+              name: no_line_without_cost
+              arguments:
+                values: ['valid_on_order_date', 'carried_forward']
+  - name: int_work_order_operations_agg
+    description: Routing operations rolled up per work order.
+    columns:
+      - name: work_order_id
+        data_tests: [unique, not_null]

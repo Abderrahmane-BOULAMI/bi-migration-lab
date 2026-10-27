@@ -1,0 +1,155 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar from 2022 to 2025.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: dim_product
+    description: Products with category and subcategory; current list price and standard cost.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+
+  - name: dim_customer
+    description: Customers, typed as reseller (store) or individual.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: customer_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Reseller', 'Individual']
+
+  - name: dim_territory
+    description: Sales territories.
+    columns:
+      - name: territory_id
+        data_tests: [unique, not_null]
+
+  - name: fct_sales_order_lines
+    description: >
+      One row per order line. Net sales, freight and tax allocated from the order, and the cost of goods sold
+      at the standard cost valid on the order date.
+    data_tests:
+      - dbt_unique_combo:
+          arguments:
+            columns: [sales_order_id, sales_order_line_id]
+    columns:
+      - name: order_date
+        data_tests: [not_null]
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_id
+      - name: territory_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_territory')
+                field: territory_id
+      - name: net_sales
+        data_tests: [not_null]
+
+  - name: fct_work_orders
+    description: One row per work order, with scrap, punctuality and the routing cost rolled up.
+    columns:
+      - name: work_order_id
+        data_tests: [unique, not_null]
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+
+  - name: fct_work_order_operations
+    description: One row per routing operation of a work order.
+    data_tests:
+      - dbt_unique_combo:
+          arguments:
+            columns: [work_order_id, product_id, operation_sequence]
+
+  - name: kpi_sales_monthly
+    description: Monthly sales KPIs; replaces legacy report R01.
+    columns:
+      - name: month_start
+        data_tests: [unique, not_null]
+  - name: kpi_sales_territory_monthly
+    description: Monthly sales by territory; replaces legacy report R02.
+  - name: kpi_production_monthly
+    description: Monthly production KPIs by month of completion; replaces legacy report R03.
+    columns:
+      - name: month_start
+        data_tests: [unique, not_null]
+      - name: scrap_rate
+        description: Units scrapped over units ordered (ratio of sums).
+  - name: kpi_operations_cost_monthly
+    description: Planned vs actual routing cost by month of completion; replaces legacy report R04.
+    columns:
+      - name: month_start
+        data_tests: [unique, not_null]
+
+unit_tests:
+  - name: scrap_rate_is_a_ratio_of_sums
+    description: >
+      A 1-unit order fully scrapped and a 99-unit order without scrap give 1 % of units scrapped, not the
+      50 % an average of per-order rates would report.
+    model: kpi_production_monthly
+    given:
+      - input: ref('fct_work_orders')
+        rows:
+          - {work_order_id: 1, end_date: 2025-01-10, order_qty: 1, scrapped_qty: 1, is_on_time: true, days_late: -2}
+          - {work_order_id: 2, end_date: 2025-01-20, order_qty: 99, scrapped_qty: 0, is_on_time: false, days_late: 3}
+    expect:
+      rows:
+        - {month_start: 2025-01-01, work_orders: 2, units_ordered: 100, units_scrapped: 1, scrap_rate: 0.01, on_time_rate: 0.5}
+
+  - name: freight_is_allocated_by_share_of_net_sales
+    description: An order's freight is split over its lines in proportion to their net sales.
+    model: int_sales_order_lines
+    given:
+      - input: ref('stg_erp__sales_order_lines')
+        rows:
+          - {sales_order_id: 10, sales_order_line_id: 1, product_id: 7, order_qty: 1, line_total: 300}
+          - {sales_order_id: 10, sales_order_line_id: 2, product_id: 7, order_qty: 1, line_total: 100}
+      - input: ref('stg_erp__sales_order_headers')
+        rows:
+          - {sales_order_id: 10, order_date: 2025-01-15, subtotal: 400, freight: 40, tax_amount: 8}
+      - input: ref('stg_erp__product_cost_history')
+        rows:
+          - {product_id: 7, valid_from: 2024-01-01, valid_to: null, standard_cost: 50}
+    expect:
+      rows:
+        - {sales_order_line_id: 1, allocated_freight: 30, allocated_tax: 6, standard_cost_at_order: 50, cost_source: valid_on_order_date}
+        - {sales_order_line_id: 2, allocated_freight: 10, allocated_tax: 2, standard_cost_at_order: 50, cost_source: valid_on_order_date}
+
+  - name: cost_is_carried_forward_when_history_stops
+    description: A product whose cost history ended before the order keeps its last known cost, flagged.
+    model: int_sales_order_lines
+    given:
+      - input: ref('stg_erp__sales_order_lines')
+        rows:
+          - {sales_order_id: 20, sales_order_line_id: 1, product_id: 8, order_qty: 2, line_total: 500}
+      - input: ref('stg_erp__sales_order_headers')
+        rows:
+          - {sales_order_id: 20, order_date: 2025-03-01, subtotal: 500, freight: 0, tax_amount: 0}
+      - input: ref('stg_erp__product_cost_history')
+        rows:
+          - {product_id: 8, valid_from: 2022-05-30, valid_to: 2023-05-29, standard_cost: 100}
+          - {product_id: 8, valid_from: 2023-05-30, valid_to: 2024-05-28, standard_cost: 120}
+    expect:
+      rows:
+        - {sales_order_line_id: 1, standard_cost_at_order: 120, cost_source: carried_forward}

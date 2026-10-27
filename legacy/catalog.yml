@@ -1,0 +1,39 @@
+# Inventory of the legacy reports: the first deliverable of the as-is study.
+# One entry per report, as it would be collected in user interviews and from the report server.
+reports:
+  - id: R01
+    name: Monthly sales overview
+    file: reports/R01_sales_monthly.sql
+    audience: [Sales management, Finance]
+    refresh: nightly
+    sources: [SalesOrderHeader, SalesOrderDetail, Product]
+    kpis: [orders, units, net_sales, freight, gross_margin]
+    logic_location: report query (no shared model)
+    tests: none
+  - id: R02
+    name: Sales by territory
+    file: reports/R02_sales_by_territory.sql
+    audience: [Regional sales managers]
+    refresh: nightly
+    sources: [SalesOrderHeader, SalesTerritory]
+    kpis: [orders, net_sales]
+    logic_location: report query (no shared model)
+    tests: none
+  - id: R03
+    name: Production performance
+    file: reports/R03_production_monthly.sql
+    audience: [Plant management, Methods]
+    refresh: nightly
+    sources: [WorkOrder]
+    kpis: [work_orders, units_ordered, units_scrapped, scrap_rate, on_time_rate]
+    logic_location: report query (no shared model)
+    tests: none
+  - id: R04
+    name: Operations cost
+    file: reports/R04_operations_cost_monthly.sql
+    audience: [Cost controlling]
+    refresh: weekly
+    sources: [WorkOrderRouting]
+    kpis: [operations, planned_cost, actual_cost, resource_hours]
+    logic_location: report query (no shared model)
+    tests: none

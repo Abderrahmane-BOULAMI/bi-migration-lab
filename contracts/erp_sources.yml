@@ -1,0 +1,627 @@
+source: AdventureWorks OLTP (Microsoft sql-server-samples, MIT)
+delimiter: \t
+tables:
+  Customer:
+    schema: Sales
+    file: Customer.csv
+    primary_key:
+    - CustomerID
+    mode: full
+    watermark: ModifiedDate
+    columns:
+    - name: CustomerID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: PersonID
+      type: INTEGER
+      nullable: true
+      keep: true
+    - name: StoreID
+      type: INTEGER
+      nullable: true
+      keep: true
+    - name: TerritoryID
+      type: INTEGER
+      nullable: true
+      keep: true
+    - name: AccountNumber
+      type: VARCHAR
+      nullable: true
+      keep: true
+    - name: rowguid
+      type: VARCHAR
+      nullable: false
+      keep: false
+    - name: ModifiedDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+  Location:
+    schema: Production
+    file: Location.csv
+    primary_key:
+    - LocationID
+    mode: full
+    watermark: ModifiedDate
+    columns:
+    - name: LocationID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: Name
+      type: VARCHAR
+      nullable: false
+      keep: true
+    - name: CostRate
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: Availability
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: ModifiedDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+  Product:
+    schema: Production
+    file: Product.csv
+    primary_key:
+    - ProductID
+    mode: full
+    watermark: ModifiedDate
+    columns:
+    - name: ProductID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: Name
+      type: VARCHAR
+      nullable: false
+      keep: true
+    - name: ProductNumber
+      type: VARCHAR
+      nullable: false
+      keep: true
+    - name: MakeFlag
+      type: BOOLEAN
+      nullable: false
+      keep: true
+    - name: FinishedGoodsFlag
+      type: BOOLEAN
+      nullable: false
+      keep: true
+    - name: Color
+      type: VARCHAR
+      nullable: true
+      keep: true
+    - name: SafetyStockLevel
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: ReorderPoint
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: StandardCost
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: ListPrice
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: Size
+      type: VARCHAR
+      nullable: true
+      keep: true
+    - name: SizeUnitMeasureCode
+      type: VARCHAR
+      nullable: true
+      keep: true
+    - name: WeightUnitMeasureCode
+      type: VARCHAR
+      nullable: true
+      keep: true
+    - name: Weight
+      type: DECIMAL(19,4)
+      nullable: true
+      keep: true
+    - name: DaysToManufacture
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: ProductLine
+      type: VARCHAR
+      nullable: true
+      keep: true
+    - name: Class
+      type: VARCHAR
+      nullable: true
+      keep: true
+    - name: Style
+      type: VARCHAR
+      nullable: true
+      keep: true
+    - name: ProductSubcategoryID
+      type: INTEGER
+      nullable: true
+      keep: true
+    - name: ProductModelID
+      type: INTEGER
+      nullable: true
+      keep: true
+    - name: SellStartDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+    - name: SellEndDate
+      type: TIMESTAMP
+      nullable: true
+      keep: true
+    - name: DiscontinuedDate
+      type: TIMESTAMP
+      nullable: true
+      keep: true
+    - name: rowguid
+      type: VARCHAR
+      nullable: false
+      keep: false
+    - name: ModifiedDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+  ProductCategory:
+    schema: Production
+    file: ProductCategory.csv
+    primary_key:
+    - ProductCategoryID
+    mode: full
+    watermark: ModifiedDate
+    columns:
+    - name: ProductCategoryID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: Name
+      type: VARCHAR
+      nullable: false
+      keep: true
+    - name: rowguid
+      type: VARCHAR
+      nullable: false
+      keep: false
+    - name: ModifiedDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+  ProductCostHistory:
+    schema: Production
+    file: ProductCostHistory.csv
+    primary_key:
+    - ProductID
+    - StartDate
+    mode: full
+    watermark: ModifiedDate
+    columns:
+    - name: ProductID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: StartDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+    - name: EndDate
+      type: TIMESTAMP
+      nullable: true
+      keep: true
+    - name: StandardCost
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: ModifiedDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+  ProductSubcategory:
+    schema: Production
+    file: ProductSubcategory.csv
+    primary_key:
+    - ProductSubcategoryID
+    mode: full
+    watermark: ModifiedDate
+    columns:
+    - name: ProductSubcategoryID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: ProductCategoryID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: Name
+      type: VARCHAR
+      nullable: false
+      keep: true
+    - name: rowguid
+      type: VARCHAR
+      nullable: false
+      keep: false
+    - name: ModifiedDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+  SalesOrderDetail:
+    schema: Sales
+    file: SalesOrderDetail.csv
+    primary_key:
+    - SalesOrderID
+    - SalesOrderDetailID
+    mode: incremental
+    watermark: ModifiedDate
+    columns:
+    - name: SalesOrderID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: SalesOrderDetailID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: CarrierTrackingNumber
+      type: VARCHAR
+      nullable: true
+      keep: true
+    - name: OrderQty
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: ProductID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: SpecialOfferID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: UnitPrice
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: UnitPriceDiscount
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: LineTotal
+      type: DECIMAL(19,4)
+      nullable: true
+      keep: true
+    - name: rowguid
+      type: VARCHAR
+      nullable: false
+      keep: false
+    - name: ModifiedDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+  SalesOrderHeader:
+    schema: Sales
+    file: SalesOrderHeader.csv
+    primary_key:
+    - SalesOrderID
+    mode: incremental
+    watermark: ModifiedDate
+    columns:
+    - name: SalesOrderID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: RevisionNumber
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: OrderDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+    - name: DueDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+    - name: ShipDate
+      type: TIMESTAMP
+      nullable: true
+      keep: true
+    - name: Status
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: OnlineOrderFlag
+      type: BOOLEAN
+      nullable: false
+      keep: true
+    - name: SalesOrderNumber
+      type: VARCHAR
+      nullable: true
+      keep: true
+    - name: PurchaseOrderNumber
+      type: VARCHAR
+      nullable: true
+      keep: true
+    - name: AccountNumber
+      type: VARCHAR
+      nullable: true
+      keep: true
+    - name: CustomerID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: SalesPersonID
+      type: INTEGER
+      nullable: true
+      keep: true
+    - name: TerritoryID
+      type: INTEGER
+      nullable: true
+      keep: true
+    - name: BillToAddressID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: ShipToAddressID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: ShipMethodID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: CreditCardID
+      type: INTEGER
+      nullable: true
+      keep: true
+    - name: CreditCardApprovalCode
+      type: VARCHAR
+      nullable: true
+      keep: false
+    - name: CurrencyRateID
+      type: INTEGER
+      nullable: true
+      keep: true
+    - name: SubTotal
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: TaxAmt
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: Freight
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: TotalDue
+      type: DECIMAL(19,4)
+      nullable: true
+      keep: true
+    - name: Comment
+      type: VARCHAR
+      nullable: true
+      keep: false
+    - name: rowguid
+      type: VARCHAR
+      nullable: false
+      keep: false
+    - name: ModifiedDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+  SalesTerritory:
+    schema: Sales
+    file: SalesTerritory.csv
+    primary_key:
+    - TerritoryID
+    mode: full
+    watermark: ModifiedDate
+    columns:
+    - name: TerritoryID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: Name
+      type: VARCHAR
+      nullable: false
+      keep: true
+    - name: CountryRegionCode
+      type: VARCHAR
+      nullable: false
+      keep: true
+    - name: Group
+      type: VARCHAR
+      nullable: false
+      keep: true
+    - name: SalesYTD
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: SalesLastYear
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: CostYTD
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: CostLastYear
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: rowguid
+      type: VARCHAR
+      nullable: false
+      keep: false
+    - name: ModifiedDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+  ScrapReason:
+    schema: Production
+    file: ScrapReason.csv
+    primary_key:
+    - ScrapReasonID
+    mode: full
+    watermark: ModifiedDate
+    columns:
+    - name: ScrapReasonID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: Name
+      type: VARCHAR
+      nullable: false
+      keep: true
+    - name: ModifiedDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+  ShipMethod:
+    schema: Purchasing
+    file: ShipMethod.csv
+    primary_key:
+    - ShipMethodID
+    mode: full
+    watermark: ModifiedDate
+    columns:
+    - name: ShipMethodID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: Name
+      type: VARCHAR
+      nullable: false
+      keep: true
+    - name: ShipBase
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: ShipRate
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: rowguid
+      type: VARCHAR
+      nullable: false
+      keep: false
+    - name: ModifiedDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+  WorkOrder:
+    schema: Production
+    file: WorkOrder.csv
+    primary_key:
+    - WorkOrderID
+    mode: incremental
+    watermark: ModifiedDate
+    columns:
+    - name: WorkOrderID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: ProductID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: OrderQty
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: StockedQty
+      type: INTEGER
+      nullable: true
+      keep: true
+    - name: ScrappedQty
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: StartDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+    - name: EndDate
+      type: TIMESTAMP
+      nullable: true
+      keep: true
+    - name: DueDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+    - name: ScrapReasonID
+      type: INTEGER
+      nullable: true
+      keep: true
+    - name: ModifiedDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+  WorkOrderRouting:
+    schema: Production
+    file: WorkOrderRouting.csv
+    primary_key:
+    - WorkOrderID
+    - ProductID
+    - OperationSequence
+    mode: incremental
+    watermark: ModifiedDate
+    columns:
+    - name: WorkOrderID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: ProductID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: OperationSequence
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: LocationID
+      type: INTEGER
+      nullable: false
+      keep: true
+    - name: ScheduledStartDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+    - name: ScheduledEndDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true
+    - name: ActualStartDate
+      type: TIMESTAMP
+      nullable: true
+      keep: true
+    - name: ActualEndDate
+      type: TIMESTAMP
+      nullable: true
+      keep: true
+    - name: ActualResourceHrs
+      type: DECIMAL(19,4)
+      nullable: true
+      keep: true
+    - name: PlannedCost
+      type: DECIMAL(19,4)
+      nullable: false
+      keep: true
+    - name: ActualCost
+      type: DECIMAL(19,4)
+      nullable: true
+      keep: true
+    - name: ModifiedDate
+      type: TIMESTAMP
+      nullable: false
+      keep: true

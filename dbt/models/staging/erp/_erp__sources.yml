@@ -1,0 +1,33 @@
+version: 2
+
+sources:
+  - name: erp
+    description: ERP tables landed by the ingestion jobs (bml/ingest.py), one table per source file.
+    schema: raw
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: {count: 24, period: hour}
+      error_after: {count: 72, period: hour}
+    tables:
+      - name: sales_order_header
+        columns:
+          - name: SalesOrderID
+            data_tests: [unique, not_null]
+      - name: sales_order_detail
+      - name: work_order
+        columns:
+          - name: WorkOrderID
+            data_tests: [unique, not_null]
+      - name: work_order_routing
+      - name: customer
+      - name: product
+        columns:
+          - name: ProductID
+            data_tests: [unique, not_null]
+      - name: product_subcategory
+      - name: product_category
+      - name: product_cost_history
+      - name: scrap_reason
+      - name: sales_territory
+      - name: ship_method
+      - name: location
